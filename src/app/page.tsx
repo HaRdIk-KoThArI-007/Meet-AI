@@ -25,6 +25,7 @@ export default function Home(){
       window.alert ("User created successfully");
     }
   });
+  
   }
   if(session){
     return(
@@ -45,7 +46,7 @@ export default function Home(){
     <Input placeholder = "email" 
     value ={email} 
     onChange={(e)=>setEmail(e.target.value)}/>
-    <Input placeholder = "pasword" 
+    <Input placeholder = "password" 
     type ="password" value ={password} 
     onChange={(e)=>setPassword(e.target.value)}/>
     <Button onClick={onSubmit}>
