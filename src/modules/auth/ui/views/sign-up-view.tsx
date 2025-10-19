@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import{FaGithub , FaGoogle} from "react-icons/fa";
 import {
   Form,
   FormControl,
@@ -45,6 +46,7 @@ export const SignUpView = () => {
         name: data.name,
         email: data.email,
         password: data.password,
+        callbackURL: "/",
       },
       {
         onSuccess: () => {
@@ -184,19 +186,29 @@ export const SignUpView = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <Button
                     disabled={pending}
+                    onClick={() => {
+                      authClient.signIn.social({
+                          provider: "google",
+                      })
+                   }}
                     variant="outline"
                     type="button"
                     className="w-full"
                   >
-                    Google
+                    <FaGoogle/>
                   </Button>
                   <Button
                     disabled={pending}
+                    onClick={() => {
+                      authClient.signIn.social({
+                          provider: "github",
+                      })
+                   }}
                     variant="outline"
                     type="button"
                     className="w-full"
                   >
-                    Github
+                    <FaGithub/>
                   </Button>
                 </div>
 

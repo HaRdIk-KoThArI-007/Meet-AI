@@ -19,6 +19,7 @@ import Link from "next/link";
 import{authClient}from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import React from "react";
+import{FaGithub , FaGoogle} from "react-icons/fa";
 
 const formSchema = z.object({
     email:z.string().email(),
@@ -37,11 +38,13 @@ export const SignInView = () => {
         {
                 email: data.email,
                 password: data.password,
+                callbackURL: "/",
             },
             {
                 onSuccess: () => {
                     setPending(false);
                     router.push("/");
+                    
                     
                 },
                 onError: ({error}) => {
@@ -137,18 +140,29 @@ export const SignInView = () => {
                 <div className="grid grid-cols-2 gap-4">
                     <Button
                      disabled={pending}
+                     onClick={() => {
+                        authClient.signIn.social({
+                            provider: "google",
+                        })
+                     }}
+                     
                     variant ="outline"
                     type ="button"
                     className ="w-full">
-                    Google
+                    <FaGoogle/>
 
                     </Button>
                     <Button
                      disabled={pending}
+                     onClick={() => {
+                        authClient.signIn.social({
+                            provider: "github",
+                        })
+                     }}
                     variant ="outline"
                     type ="button"
                     className ="w-full">
-                    Github
+                    <FaGithub/>
 
                     </Button>
                 </div>
