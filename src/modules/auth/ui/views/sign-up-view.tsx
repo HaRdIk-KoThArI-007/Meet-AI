@@ -225,7 +225,7 @@ export const SignUpView = () => {
             </form>
           </Form>
 
-          <div className="bg-radial from-sidebar-accent to to-sidebar relative hidden md:flex flex-col gap-y-4 items-center justify-center">
+          <div className="bg-radial from-sidebar-accent to to-sidebar  relative hidden md:flex flex-col gap-y-4 items-center justify-center">
             <img
               src="/logo.svg"
               alt="Image"
