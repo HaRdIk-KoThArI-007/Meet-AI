@@ -17,6 +17,11 @@ export const GeneratedAvatar =({
     let avatar;
 
     if(variant === "botttsNeutral"){
+        avatar=createAvatar(botttsNeutral,{
+            seed ,
+        });
+
+    } else if (variant === "initials") {
         avatar=createAvatar(initials,{
             seed ,
             fontWeight:500,
@@ -25,7 +30,7 @@ export const GeneratedAvatar =({
 
     }
     return(
-        <Avatar>
+        <Avatar className={cn(className)}>
             <AvatarImage src ={avatar?.toDataUri()} alt = "Avatar"/>
             <AvatarFallback> {seed.charAt(0).toUpperCase()} </AvatarFallback>
         </Avatar>
