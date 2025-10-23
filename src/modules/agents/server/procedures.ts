@@ -2,17 +2,26 @@ import {createTRPCRouter ,  protectedProcedure} from "@/trpc/init";
 import{db} from "@/db";
 import { agents } from "@/db/schema";
 import { agentsInsertSchema } from "../schemas";
-import z from "zod";
+import { z } from "zod";
 import { and, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import { TRPCError } from "@trpc/server";
 export const agentsRouter = createTRPCRouter({
-    getOne: protectedProcedure.input(z.object({id:z.string()})).query(async({input})=>{
-        const [existingAgent]= await db.
-        select({
+    getOne: protectedProcedure.input(z.object({id:z.string()})).query(async({input , ctx })=>{
+        const [existingAgent] = await db
+        .select({
             ...getTableColumns(agents),
-            meetingCount:sql<number>`5`
-        }).
-        from(agents).
-        where(eq(agents.id,input.id));
+            meetingCount: sql<number>`5`
+        })
+        .from(agents)
+        .where(
+            and(
+                eq(agents.id, input.id),
+                eq(agents.userId, ctx.auth.user.id)
+            )
+        );
+    if(!existingAgent){
+        throw new TRPCError({code :"NOT_FOUND" , message:"Agent not found"});
+    }
         
         //throw new TRPCError({code :"BAD_REQUEST"});
         return existingAgent;
@@ -61,7 +70,7 @@ export const agentsRouter = createTRPCRouter({
         const totalPages = Math.ceil(total[0].count / pageSize);
         return{
             items:data,
-            total:total.count,
+            total:total[0].count,
             totalPages,
         }
     
@@ -75,6 +84,6 @@ export const agentsRouter = createTRPCRouter({
 
         })
         .returning();
-
+        return createdAgent;
     }),
 });
