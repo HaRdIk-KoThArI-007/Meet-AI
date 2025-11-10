@@ -1,5 +1,6 @@
 import{createLoader, parseAsInteger,parseAsString } from "nuqs/server";
 import { DEFAULT_PAGE } from "@/constants";
+import {MeetingStatus} from "../meetings/types";
 
 export const filtersSearchParams={
     search: parseAsString.withDefault("").withOptions({clearOnDefault:true}),

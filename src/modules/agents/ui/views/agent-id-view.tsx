@@ -49,7 +49,7 @@ export const AgentIdView = ({ agentId }: Props) => {
     return (
         <>
 
-        {removeConfirmation}
+        {removeConfirmation()}
         <UpdateAgentDialog
             open={updateAgentDialogOpen}
             openChange={setUpdateAgentDialogOpen}

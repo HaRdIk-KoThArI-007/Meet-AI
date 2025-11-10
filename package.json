@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": " drizzle-kit  push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "dev:webhook": "ngrok http --url=konnor-unsung-julieann.ngrok-free.dev 3000"
   },
   "dependencies": {
     "@dicebear/collection": "^9.2.4",
@@ -41,6 +42,9 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@stream-io/node-sdk": "^0.7.17",
+    "@stream-io/openai-realtime-api": "^0.3.3",
+    "@stream-io/video-react-sdk": "^1.25.1",
     "@tanstack/react-query": "^5.90.5",
     "@tanstack/react-table": "^8.21.3",
     "@trpc/client": "^11.6.0",
@@ -55,6 +59,7 @@
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.44.6",
     "embla-carousel-react": "^8.6.0",
+    "humanize-duration": "^3.33.1",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.546.0",
     "nanoid": "^5.1.6",
@@ -78,6 +83,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/humanize-duration": "^3.27.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

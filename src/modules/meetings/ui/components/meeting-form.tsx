@@ -133,7 +133,8 @@ export const MeetingForm = ({ onSuccess, onCancel, initialValues }: MeetingFormP
                 Not Found what you&apos;re looking for?{" "}
                 <Button
                 type = "button"
-                className="text-primary hover:underline"
+                variant="link"
+                className="text-teal-600 dark:text-teal-400 underline p-0 h-auto"
                 onClick={()=>setOpenNewAgentDialog(true)}
                 >
                     Create new agent 
