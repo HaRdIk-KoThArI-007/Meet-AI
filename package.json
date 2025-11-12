@@ -9,7 +9,7 @@
     "lint": "eslint",
     "db:push": " drizzle-kit  push",
     "db:studio": "drizzle-kit studio",
-    "dev:webhook": "ngrok http --url=konnor-unsung-julieann.ngrok-free.dev 3000"
+    "dev:webhook": "ngrok http 3000  --url=unesoteric-bullate-elaine.ngrok-free.dev"
   },
   "dependencies": {
     "@dicebear/collection": "^9.2.4",

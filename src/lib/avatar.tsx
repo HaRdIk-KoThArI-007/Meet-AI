@@ -3,7 +3,7 @@ import{botttsNeutral ,initials} from '@dicebear/collection';
 
 interface Props{
     seed:string;
-    variant?:'botttsNeutral'|'initials';
+    variant:'botttsNeutral'|'initials';
 
 }
 export const generateAvatarUri = ({seed,variant}:Props) => {

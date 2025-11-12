@@ -26,8 +26,6 @@ export const auth = betterAuth({
     }),
     trustedOrigins: [
         "http://localhost:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3000",
-        "http://127.0.0.1:3001"
+        "https://unesoteric-bullate-elaine.ngrok-free.dev"
     ]
 })
