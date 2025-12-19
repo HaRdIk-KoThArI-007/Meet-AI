@@ -1,4 +1,4 @@
-import { LogInIcon } from "lucide-react";
+import { LogInIcon, Loader2Icon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -15,6 +15,7 @@ import "@stream-io/video-react-sdk/dist/css/styles.css";
 
 interface Props {
     onJoin: () => void;
+    isJoining?: boolean;
 }
 const DisabledVideoPreview = () => {
     const { data } = authClient.useSession();
@@ -41,7 +42,7 @@ const AllowBrowserPermissions = () => {
     )
 }
 
-export const CallLobby = ({ onJoin }: Props) => {
+export const CallLobby = ({ onJoin, isJoining }: Props) => {
     const { useCameraState, useMicrophoneState } = useCallStateHooks() || {
         useCameraState: () => ({ hasBrowserPermission: false }),
         useMicrophoneState: () => ({ hasBrowserPermission: false })
@@ -72,7 +73,7 @@ export const CallLobby = ({ onJoin }: Props) => {
 
                     </div>
                     <div className = "flex gap-x-2 justify-between w-full">
-                    <Button asChild variant = "ghost">
+                    <Button asChild variant = "ghost" disabled={isJoining}>
 
                         <Link href="/meetings">
                       
@@ -81,9 +82,9 @@ export const CallLobby = ({ onJoin }: Props) => {
                     </Button>
                     <Button
                     onClick={onJoin}
-                    
+                    disabled={isJoining}
                     >
-                        <LogInIcon />
+                        {isJoining ? <Loader2Icon className="animate-spin" /> : <LogInIcon />}
                         Join Call
                     </Button>
                     </div>

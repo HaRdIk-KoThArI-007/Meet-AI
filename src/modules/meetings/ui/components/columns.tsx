@@ -15,9 +15,10 @@ import { Badge } from "@/components/ui/badge"
 import humanize from "humanize-duration";
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
+import humanizeDuration from "humanize-duration"
 
 function formatDuration(seconds: number) {
-    return humanize(seconds* 1000, {
+    return humanizeDuration(seconds* 1000, {
         largest: 1,
         round: true,
         units: ["h", "m", "s"],

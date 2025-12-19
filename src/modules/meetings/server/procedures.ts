@@ -5,7 +5,7 @@ import { z } from "zod";
 import { and, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { meetingsInsertSchema, meetingsUpdateSchema } from "../schemas";
-import { MeetingStatus } from "../types";
+import { MeetingStatus, StreamTranscriptItem } from "../types";
 import { StreamVideo } from "@/lib/stream-video";
 import { generateAvatarUri } from "@/lib/avatar";
 
@@ -102,7 +102,7 @@ generateToken : protectedProcedure.mutation(async ({ ctx }) => {
         throw new TRPCError({ code: "NOT_FOUND", message: "Agent not found" });
       }
       await StreamVideo.upsertUsers([{
-        id: existingAgent.userId,
+        id: existingAgent.id,
         name: existingAgent.name,
         role: "user",
         image:  generateAvatarUri({
@@ -111,6 +111,39 @@ generateToken : protectedProcedure.mutation(async ({ ctx }) => {
       }]);
 
       return createdMeeting;
+    }),
+
+  getTranscript: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input, ctx }) => {
+      const [meeting] = await db
+        .select({ transcriptUrl: meetings.transcriptUrl })
+        .from(meetings)
+        .where(
+          and(
+            eq(meetings.id, input.id),
+            eq(meetings.userId, ctx.auth.user.id)
+          )
+        );
+
+      if (!meeting) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Meeting not found" });
+      }
+
+      if (!meeting.transcriptUrl) {
+        return [];
+      }
+
+      try {
+        const response = await fetch(meeting.transcriptUrl);
+        const data = await response.json();
+        return (data.results ? data.results : data) as StreamTranscriptItem[];
+      } catch (error) {
+        throw new TRPCError({ 
+            code: "INTERNAL_SERVER_ERROR", 
+            message: "Failed to fetch transcript" 
+        });
+      }
     }),
 
   getOne: protectedProcedure

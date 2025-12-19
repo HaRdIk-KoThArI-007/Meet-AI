@@ -3,7 +3,6 @@ import { SignUpView } from "@/modules/auth/ui/views/sign-up-view";
 import { HomeView } from "@/modules/home/ui/views/home-view";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { useEffect } from "react";
 
 const Page = async () => {
     const session = await auth.api.getSession({
@@ -11,7 +10,7 @@ const Page = async () => {
       });
 
       if(!!session){
-        redirect("/sign-up");
+        redirect("/");
       }
   
       return <SignUpView/>;
