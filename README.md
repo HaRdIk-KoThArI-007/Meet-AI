@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Demo Video
+
+[![Watch the Demo](https://img.youtube.com/vi/_8-Hq6UcXGg/maxresdefault.jpg)](https://youtu.be/_8-Hq6UcXGg)
+
+Click the image above to watch the tutorial video.
+
 ## Getting Started
 
 First, run the development server:
