@@ -1,3 +1,4 @@
+import { gunzipPayload } from "stream-chat";
 import {
     CallSessionEndedEvent,
     CallTranscriptionReadyEvent,
@@ -29,9 +30,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Missing signature or api key" }, { status: 400 });
     }
 
-    const body = await request.text();
+    // Stream compresses webhooks by default and signs the uncompressed body.
+    let body: string;
+    try {
+        body = gunzipPayload(Buffer.from(await request.arrayBuffer())).toString("utf8");
+    } catch (error) {
+        console.warn("[webhook] Could not decompress the body:", error);
+        return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    }
 
     if (!verifySignatureWithSDK(body, signature)) {
+        console.warn("[webhook] Rejected a request with an invalid signature");
         return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 

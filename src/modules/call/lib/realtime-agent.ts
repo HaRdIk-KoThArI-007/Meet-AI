@@ -142,6 +142,22 @@ export const startRealtimeAgent = async ({
     const speaker = audioContext.createMediaStreamDestination();
     await agentCall.publish(speaker.stream, SfuModels.TrackType.AUDIO);
 
+    // After a dropped connection the SDK only restores its own microphone and camera
+    // tracks, so without this the agent would stay silent for the rest of the call.
+    let reconnecting = false;
+    const callingState = agentCall.state.callingState$.subscribe((state) => {
+      if (state === CallingState.JOINED && reconnecting) {
+        agentCall.publish(speaker.stream, SfuModels.TrackType.AUDIO).catch((error) => {
+          if (stopped) return;
+          console.error("[agent] Could not restore the agent's audio", error);
+          void stop();
+          onDisconnect();
+        });
+      }
+      reconnecting = state !== CallingState.JOINED;
+    });
+    cleanups.push(() => callingState.unsubscribe());
+
     // 2. Connect to Gemini last, because the session times out without audio.
     const socket = await openSocket(session);
     cleanups.push(() => {
