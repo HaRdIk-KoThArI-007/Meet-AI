@@ -2,8 +2,8 @@ import { inngest } from "@/inngest/client";
 import { eq } from "drizzle-orm";
 import { meetings } from "@/db/schema";
 import { db } from "@/db";
-import { createAgent , grok , TextMessage} from "@inngest/agent-kit";
-import { XAI_BASE_URL, XAI_CHAT_MODEL } from "@/lib/xai";
+import { createAgent , openai , TextMessage} from "@inngest/agent-kit";
+import { GEMINI_CHAT_BASE_URL, GEMINI_CHAT_MODEL } from "@/lib/gemini";
 import { addSpeakers, parseTranscript } from "@/modules/meetings/server/lib/transcript";
 
 const summarizer = createAgent({
@@ -28,7 +28,8 @@ const summarizer = createAgent({
   - Feature X automatically does Y
   - Mention of integration with Z
   `.trim(),
-  model : grok({model : XAI_CHAT_MODEL , apiKey : process.env.XAI_API_KEY , baseUrl : XAI_BASE_URL}),
+  // "openai" is only the wire format here: requests go to Gemini's compatible endpoint.
+  model : openai({model : GEMINI_CHAT_MODEL , apiKey : process.env.GEMINI_API_KEY , baseUrl : GEMINI_CHAT_BASE_URL}),
 })
 export const meetingProcessing = inngest.createFunction(
   {id : "meeting/processing"},
