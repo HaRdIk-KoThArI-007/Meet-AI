@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
                 })
                 .where(eq(meetings.id, existingMeeting.id));
 
-            // The Grok voice agent joins from the call page, see modules/call/lib/realtime-agent.ts
+            // The Gemini voice agent joins from the call page, see modules/call/lib/realtime-agent.ts
             console.log(`[session_started] Successfully completed`);
         } catch (error) {
             console.error("Error handling call.session_started:", error);

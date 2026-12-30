@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { agents, meetings } from "@/db/schema";
 import { generateAvatarUri } from "@/lib/avatar";
 import { streamChat } from "@/lib/stream-chat";
-import { getXaiClient, XAI_CHAT_MODEL } from "@/lib/xai";
+import { GEMINI_CHAT_MODEL, getGeminiClient } from "@/lib/gemini";
 
 const HISTORY_LIMIT = 5;
 
@@ -86,8 +86,8 @@ export const replyToChatMessage = async ({ messageId, userId, channelId, text }:
       content: message.text ?? "",
     }));
 
-  const response = await getXaiClient().chat.completions.create({
-    model: XAI_CHAT_MODEL,
+  const response = await getGeminiClient().chat.completions.create({
+    model: GEMINI_CHAT_MODEL,
     messages: [
       { role: "system", content: buildInstructions(meeting.summary, agent.instructions) },
       ...history,
@@ -97,7 +97,7 @@ export const replyToChatMessage = async ({ messageId, userId, channelId, text }:
 
   const answer = response.choices[0]?.message.content;
   if (!answer) {
-    throw new Error("Grok returned an empty response");
+    throw new Error("Gemini returned an empty response");
   }
 
   const user = {

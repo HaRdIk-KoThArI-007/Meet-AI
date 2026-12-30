@@ -26,11 +26,12 @@ npm run dev:webhook
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## AI (xAI Grok)
+## AI (Google Gemini)
 
-- Summaries and post-meeting chat use Grok through the OpenAI-compatible REST API (`XAI_CHAT_MODEL`).
-- The live agent uses the Grok realtime voice API (`XAI_REALTIME_MODEL`). While a call is open, the participant's browser joins it as the agent and connects to xAI with a short-lived token, so `XAI_API_KEY` stays on the server.
-- The xAI API is billed by usage, and live calls are billed per minute. See the [xAI pricing](https://docs.x.ai/developers/pricing).
+- Summaries and post-meeting chat use Gemini through its OpenAI-compatible REST API (`GEMINI_CHAT_MODEL`).
+- The live agent uses the Gemini Live API (`GEMINI_LIVE_MODEL`). While a call is open, the participant's browser joins it as the agent and connects to Gemini with a single-use token, so `GEMINI_API_KEY` stays on the server. The agent can stay in a call for about 60 minutes.
+- Both default models have a [free tier](https://ai.google.dev/gemini-api/docs/pricing) with [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits). To stay on it, create the key in a Google project without billing.
+- On the free tier Google may use and review the conversations, so do not use it for confidential meetings. It also may not be used to serve users in the EEA, the UK or Switzerland, or anyone under 18. See the [terms](https://ai.google.dev/gemini-api/terms).
 
 ## Deployment
 

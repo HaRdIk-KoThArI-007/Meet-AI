@@ -8,7 +8,7 @@ import { meetingsInsertSchema, meetingsUpdateSchema } from "../schemas";
 import { MeetingStatus } from "../types";
 import { StreamVideo } from "@/lib/stream-video";
 import { streamChat } from "@/lib/stream-chat";
-import { createRealtimeClientSecret, getRealtimeUrl } from "@/lib/xai";
+import { createLiveToken, GEMINI_LIVE_MODEL, getLiveUrl } from "@/lib/gemini";
 import { generateAvatarUri } from "@/lib/avatar";
 import { addSpeakers, parseTranscript } from "./lib/transcript";
 
@@ -98,18 +98,18 @@ startAgentSession: protectedProcedure
     const existingMeeting = await getJoinableMeeting(input.id, ctx.auth.user.id);
     const existingAgent = await getOwnedAgent(existingMeeting.agentId, ctx.auth.user.id);
 
-    const clientSecret = await createRealtimeClientSecret().catch((error) => {
-      console.error("[startAgentSession] xAI session could not be created:", error);
+    const liveToken = await createLiveToken(existingAgent.instructions).catch((error) => {
+      console.error("[startAgentSession] Gemini session could not be created:", error);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: "The AI agent could not join. Check the xAI configuration.",
+        message: "The AI agent could not join. Check the Gemini configuration.",
       });
     });
 
     return {
-      realtimeUrl: getRealtimeUrl(),
-      clientSecret,
-      instructions: existingAgent.instructions,
+      liveUrl: getLiveUrl(),
+      liveToken,
+      model: GEMINI_LIVE_MODEL,
       agent: {
         id: existingAgent.id,
         name: existingAgent.name,
