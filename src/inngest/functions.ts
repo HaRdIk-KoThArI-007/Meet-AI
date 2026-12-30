@@ -1,10 +1,10 @@
 import { inngest } from "@/inngest/client";
-import JSONL from "jsonl-parse-stringify";
-import { StreamTranscriptItem } from "@/modules/meetings/types";
-import { eq, inArray } from "drizzle-orm";
-import { agents, meetings, user } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { meetings } from "@/db/schema";
 import { db } from "@/db";
-import { createAgent , openai , TextMessage} from "@inngest/agent-kit";
+import { createAgent , grok , TextMessage} from "@inngest/agent-kit";
+import { XAI_BASE_URL, XAI_CHAT_MODEL } from "@/lib/xai";
+import { addSpeakers, parseTranscript } from "@/modules/meetings/server/lib/transcript";
 
 const summarizer = createAgent({
   name : "summarizer",
@@ -28,66 +28,27 @@ const summarizer = createAgent({
   - Feature X automatically does Y
   - Mention of integration with Z
   `.trim(),
-  model : openai({model : "gpt-4o" , apiKey : process.env.OPENAI_API_KEY}),
+  model : grok({model : XAI_CHAT_MODEL , apiKey : process.env.XAI_API_KEY , baseUrl : XAI_BASE_URL}),
 })
 export const meetingProcessing = inngest.createFunction(
   {id : "meeting/processing"},
   {event : "meetings/processing"},
   async({event , step}) => {
       const response = await step.run("fetch-transcript", async() => {
-       return fetch(event.data.transcriptUrl).then((res) => res.text());
+        const res = await fetch(event.data.transcriptUrl);
+        if(!res.ok){
+          throw new Error(`Transcript request failed with status ${res.status}`);
+        }
+        return res.text();
       });
       const transcript = await step.run("parse-transcript", async() => {
-        
-        return JSONL.parse<StreamTranscriptItem>(response);
-        
+        return parseTranscript(response);
       });
       const transcriptWithSpeaker = await step.run("add-speakers", async() => {
-        const speakerIds =[
-          ...new Set(transcript.map((item)=> item.speaker_id))
-        ];
-        const userSpeakers = await db 
-        .select()
-        .from(user)
-        .where(inArray(user.id, speakerIds))
-        .then((users)=>
-          users.map((user)=>({
-            ...user,
-          }))
-      );
-        const agentSpeakers = await db 
-        .select()
-        .from(agents)
-        .where(inArray(agents.id, speakerIds))
-        .then((agents)=>
-          agents.map((agent)=>({
-            ...agent,
-          }))
-        );
-        const speakers = [...userSpeakers, ...agentSpeakers];
-        
-        return transcript.map((item)=>{
-          const speaker = speakers.find(
-            (speaker)=>speaker.id === item.speaker_id
-          )
-          if(!speaker){
-            return{
-              ...item,
-              user:{
-                name :"Unknown",
-              }
-            }
-          }
-          return{
-            ...item,
-            user:{
-              name :speaker.name,
-            }
-          }
-
-
-      })
-      })
+        const items = await addSpeakers(transcript);
+        // Avatars are only needed in the UI and would waste prompt tokens.
+        return items.map(({user , ...item})=>({...item , user:{name : user.name}}));
+      });
       const {output} = await summarizer.run(
         "Summarize the following transcript: " + 
         JSON.stringify(transcriptWithSpeaker)

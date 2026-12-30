@@ -1,4 +1,7 @@
 import { auth } from '@/lib/auth';
+import { getCustomerState } from '@/lib/polar';
+import { MAX_FREE_AGENTS, MAX_FREE_MEETINGS } from '@/modules/premium/constants';
+import { getUsage } from '@/modules/premium/server/usage';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -33,3 +36,27 @@ export const protectedProcedure = baseProcedure.use(async ({ ctx, next }) => {
 
 
 });
+export const premiumProcedure = (entity: 'meetings' | 'agents') =>
+  protectedProcedure.use(async ({ ctx, next }) => {
+    const customer = await getCustomerState(ctx.auth.user.id);
+    const isPremium = (customer?.activeSubscriptions.length ?? 0) > 0;
+
+    if (!isPremium) {
+      const usage = await getUsage(ctx.auth.user.id);
+
+      if (entity === 'meetings' && usage.meetingCount >= MAX_FREE_MEETINGS) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'You have reached the maximum number of free meetings',
+        });
+      }
+      if (entity === 'agents' && usage.agentCount >= MAX_FREE_AGENTS) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'You have reached the maximum number of free agents',
+        });
+      }
+    }
+
+    return next({ ctx: { ...ctx, customer } });
+  });

@@ -7,7 +7,6 @@ import {
     SparklesIcon,
     FileVideoIcon,
     ClockFadingIcon,
-    LoaderIcon,
 
 } from "lucide-react";
 import Link from "next/link";
@@ -15,19 +14,14 @@ import Markdown from "react-markdown";
 import { GeneratedAvatar } from "@/components/generated-avatar";
 import { format, intervalToDuration, formatDuration as fnsFormatDuration } from "date-fns";
 import { Badge } from "@/components/ui/badge";
-import { useTRPC } from "@/trpc/client";
-import { useQuery } from "@tanstack/react-query";
+import { Transcript } from "./transcript";
+import { ChatProvider } from "./chat-provider";
 
 interface Props {
     data: MeetingGetOne;
 }
 
 export const CompleteState = ({ data }: Props) => {
-    const trpc = useTRPC();
-    const { data: transcript, isLoading: isTranscriptLoading } = useQuery(
-        trpc.meetings.getTranscript.queryOptions({ id: data.id })
-    );
-
     function formatDuration(seconds: number) {
         return fnsFormatDuration(
             intervalToDuration({
@@ -36,11 +30,6 @@ export const CompleteState = ({ data }: Props) => {
             })
         );
     }
-    
-    const formatTime = (seconds: number) => {
-        const date = new Date(seconds * 1000);
-        return date.toISOString().substr(14, 5); 
-    };
 
     return (
         <div className="flex flex-col gap-y-4">
@@ -72,6 +61,14 @@ export const CompleteState = ({ data }: Props) => {
                                 <FileVideoIcon className="mr-2 size-4" />
                                 Recording
                             </TabsTrigger>
+                            <TabsTrigger value="chat"
+                                className="text-muted-foreground rounded-none bg-background data-[state=active]:shadow-none 
+                        border-b-2 border-transparent data-[state=active]:border-b-primary 
+                        data-[state=active]:text-accent-foreground h-full hover:text-accent-foreground"
+                            >
+                                <SparklesIcon className="mr-2 size-4" />
+                                Ask AI
+                            </TabsTrigger>
                         </TabsList>
                         <ScrollBar orientation="horizontal" />
                     </ScrollArea>
@@ -88,33 +85,10 @@ export const CompleteState = ({ data }: Props) => {
 
                 </TabsContent>
                 <TabsContent value="transcript">
-                    <div className="bg-white rounded-lg border p-4 mb-4">
-                        {isTranscriptLoading ? (
-                            <div className="flex justify-center items-center h-40">
-                                <LoaderIcon className="animate-spin size-6 text-muted-foreground" />
-                            </div>
-                        ) : !transcript?.length ? (
-                            <div className="text-center text-muted-foreground py-10">
-                                No transcript available
-                            </div>
-                        ) : (
-                            <div className="flex flex-col gap-y-4 max-h-[500px] overflow-y-auto">
-                                {transcript.map((item, index) => (
-                                    <div key={index} className="flex flex-col gap-y-1">
-                                        <div className="flex items-center gap-x-2">
-                                            <span className="font-semibold text-sm">
-                                                {item.speaker_id === "user" ? "User" : data.agent.name}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {formatTime(item.start_ts)}
-                                            </span>
-                                        </div>
-                                        <p className="text-sm text-gray-700">{item.text}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <Transcript meetingId={data.id} />
+                </TabsContent>
+                <TabsContent value="chat">
+                    <ChatProvider meetingId={data.id} />
                 </TabsContent>
                 <TabsContent value="summary">
                     <div className="bg-white rounded-lg border">

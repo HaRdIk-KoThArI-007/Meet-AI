@@ -1,9 +1,9 @@
-import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
+import { createTRPCRouter, premiumProcedure, protectedProcedure } from "@/trpc/init";
 import { db } from "@/db";
 import { agents, meetings } from "@/db/schema";
 import { agentsInsertSchema, agentsUpdateSchema } from "../schemas";
 import { z } from "zod";
-import { and, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import { and, count, desc, eq, getTableColumns, ilike } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 export const agentsRouter = createTRPCRouter({
     update: protectedProcedure.input(agentsUpdateSchema).mutation(async ({ input, ctx }) => {
@@ -43,9 +43,7 @@ export const agentsRouter = createTRPCRouter({
         const [existingAgent] = await db
         .select({
             ...getTableColumns(agents),
-            meetingCount: sql<number>`(
-                SELECT count(*) FROM ${meetings} WHERE ${meetings.agentId} = ${agents.id}
-            )`
+            meetingCount: db.$count(meetings, eq(meetings.agentId, agents.id))
         })
         .from(agents)
         .where(
@@ -79,9 +77,7 @@ export const agentsRouter = createTRPCRouter({
             const data = await db
                 .select({ 
                     ...getTableColumns(agents),
-                    meetingCount: sql<number>`(
-                        SELECT count(*) FROM ${meetings} WHERE ${meetings.agentId} = ${agents.id}
-                    )`
+                    meetingCount: db.$count(meetings, eq(meetings.agentId, agents.id))
                 })
                 .from(agents)
                 .where(
@@ -113,7 +109,7 @@ export const agentsRouter = createTRPCRouter({
             };
 
 }),
-    create: protectedProcedure.input(agentsInsertSchema).mutation(async ({ input, ctx }) => {
+    create: premiumProcedure("agents").input(agentsInsertSchema).mutation(async ({ input, ctx }) => {
         const [createdAgent] = await db.insert(agents).values({
             ...input,
             userId: ctx.auth.user.id
