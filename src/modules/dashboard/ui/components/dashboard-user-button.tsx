@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export const DashboardUserButton = () => {
   const router = useRouter();
@@ -40,6 +41,13 @@ export const DashboardUserButton = () => {
         },
       },
     });
+  };
+
+  const onBilling = async () => {
+    const { error } = await authClient.customer.portal();
+    if (error) {
+      toast.error("Could not open the billing portal");
+    }
   };
 
   if (isPending || !data?.user) {
@@ -75,7 +83,7 @@ export const DashboardUserButton = () => {
           </DrawerHeader>
 
           <DrawerFooter>
-            <Button variant="outline" onClick={() => {}}>
+            <Button variant="outline" onClick={onBilling}>
               <CreditCardIcon className="size-4 text-black" />
               Billing
             </Button>
@@ -120,7 +128,10 @@ export const DashboardUserButton = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer flex items-center justify-between">
+        <DropdownMenuItem
+          onClick={onBilling}
+          className="cursor-pointer flex items-center justify-between"
+        >
           Billing
           <CreditCardIcon />
         </DropdownMenuItem>

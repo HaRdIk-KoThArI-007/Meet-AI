@@ -12,7 +12,7 @@ export const CallView = ({ meetingId }: Props) => {
     const trpc = useTRPC();
     const { data } = useSuspenseQuery(trpc.meetings.getOne.queryOptions({ id: meetingId }));
 
-    if(data.status === "completed"){
+    if(data.status !== "upcoming" && data.status !== "active"){
         return(
             <div className="flex h-screen items-center justify-center">
             <ErrorState

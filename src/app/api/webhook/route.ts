@@ -5,12 +5,17 @@ import {
     CallSessionStartedEvent,
     CallSessionParticipantLeftEvent,
 } from "@stream-io/video-react-sdk";
-import { and, eq, not, SQL } from "drizzle-orm";
-import { NextRequest, NextResponse } from "next/server";
+import type { Event as StreamChatEvent } from "stream-chat";
+import { and, eq, not } from "drizzle-orm";
+import { after, NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { agents, meetings } from "@/db/schema";
+import { meetings } from "@/db/schema";
 import { StreamVideo } from "@/lib/stream-video";
 import { inngest } from "@/inngest/client";
+import { replyToChatMessage } from "@/modules/meetings/server/lib/chat-reply";
+
+// Chat replies are generated after the webhook has been acknowledged.
+export const maxDuration = 60;
 
 function verifySignatureWithSDK(body: string, signature: string): boolean {
     return StreamVideo.verifyWebhook(body, signature);
@@ -33,7 +38,7 @@ export async function POST(request: NextRequest) {
     let payload: unknown;
     try {
         payload = JSON.parse(body) as Record<string, unknown>;
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
@@ -78,29 +83,7 @@ export async function POST(request: NextRequest) {
                 })
                 .where(eq(meetings.id, existingMeeting.id));
 
-            const [existingAgent] = await db
-                .select()
-                .from(agents)
-                .where(eq(agents.id, existingMeeting.agentId));
-
-            if (!existingAgent) {
-                console.log(`[session_started] Agent not found for ID: ${existingMeeting.agentId}`);
-                return NextResponse.json({ error: "Agent not found" }, { status: 404 });
-            }
-
-            console.log(`[session_started] Connecting to OpenAI for agent: ${existingAgent.id}`);
-            const call = StreamVideo.video.call("default", existingMeeting.id);
-            const realtimeClient = await StreamVideo.video.connectOpenAi({
-                call,
-                openAiApiKey: process.env.OPENAI_API_KEY!,
-                agentUserId: existingAgent.id,
-            });
-
-            console.log(`[session_started] Updating session instructions`);
-            realtimeClient.updateSession({
-                instructions: existingAgent.instructions,
-            });
-            
+            // The Grok voice agent joins from the call page, see modules/call/lib/realtime-agent.ts
             console.log(`[session_started] Successfully completed`);
         } catch (error) {
             console.error("Error handling call.session_started:", error);
@@ -114,8 +97,16 @@ export async function POST(request: NextRequest) {
         if (!meetingId) {
             return NextResponse.json({ error: "Missing meetingID" }, { status: 400 });
         }
-        const call = StreamVideo.video.call("default", meetingId);
-        await call.end();
+        const [meeting] = await db
+            .select({ agentId: meetings.agentId, status: meetings.status })
+            .from(meetings)
+            .where(eq(meetings.id, meetingId));
+
+        // The call ends when the person leaves, not when the agent drops out.
+        if (meeting?.status === "active" && event.participant.user.id !== meeting.agentId) {
+            const call = StreamVideo.video.call("default", meetingId);
+            await call.end();
+        }
     }
     else if (eventType === "call.session_ended") {
         const event = payload as CallSessionEndedEvent;
@@ -171,6 +162,8 @@ export async function POST(request: NextRequest) {
         console.log(`[transcription_ready] Sending inngest event`);
         try {
             await inngest.send({
+                // Redelivered webhooks must not summarise the same transcript twice.
+                id : `transcript-${updatedMeeting.id}-${event.call_transcription.filename}`,
                 name : "meetings/processing",
                 data:{
                     meetingId : updatedMeeting.id,
@@ -207,6 +200,25 @@ export async function POST(request: NextRequest) {
       
 
        
+    }
+    else if (eventType === "message.new") {
+        const event = payload as StreamChatEvent;
+        const messageId = event.message?.id;
+        const userId = event.user?.id;
+        const channelId = event.channel_id;
+        const text = event.message?.text?.trim();
+
+        if (!messageId || !userId || !channelId || !text) {
+            return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+        }
+
+        after(async () => {
+            try {
+                await replyToChatMessage({ messageId, userId, channelId, text });
+            } catch (error) {
+                console.error("[message.new] Failed to reply:", error);
+            }
+        });
     }
     else {
         console.log(`[webhook] Unknown event type: ${eventType}`);

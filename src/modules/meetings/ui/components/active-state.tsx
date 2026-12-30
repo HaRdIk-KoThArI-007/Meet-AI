@@ -24,10 +24,8 @@ export const ActiveState = ({
         <Button asChild className="w-full lg:w-auto">
             <Link href={`/call/${meetingId}`}>
             
-            <VideoIcon>
+            <VideoIcon />
             Join Meeting
-
-            </VideoIcon>
             </Link>
         </Button>
         </div>

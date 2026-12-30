@@ -28,18 +28,15 @@ export const UpcomingState = ({
         onClick={onCancelMeeting}
         disabled={isCancelling}
         >
-            <BanIcon>
-                Cancel Meeting
-            </BanIcon>
+            <BanIcon />
+            Cancel Meeting
 
         </Button>
         <Button disabled={isCancelling} asChild className="w-full lg:w-auto">
             <Link href={`/call/${meetingId}`}>
             
-            <VideoIcon>
-                Start Meeting
-
-            </VideoIcon>
+            <VideoIcon />
+            Start Meeting
             </Link>
         </Button>
         </div>

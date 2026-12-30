@@ -6,6 +6,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { MeetingIdViewHeader } from "../components/meeting-id-view-header";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { useConfirm } from "@/hooks/use-confirm";
 import { UpdateMeetingDialog } from "../components/update-meeting-dialog copy";
 import { UpcomingState } from "../components/upcoming-state";
@@ -30,11 +31,25 @@ export const MeetingIdView = ({ meetingId }: Props) => {
 
     const removeMeeting = useMutation(
         trpc.meetings.remove.mutationOptions({
-            onSuccess: () => {
-                queryClient.invalidateQueries(trpc.meetings.getMany.queryOptions({}));
+            onSuccess: async () => {
+                await queryClient.invalidateQueries(trpc.meetings.getMany.queryOptions({}));
+                await queryClient.invalidateQueries(trpc.premium.getFreeUsage.queryOptions());
                 router.push("/meetings");
             },
-            
+            onError: (error) => {
+                toast.error(error.message);
+            },
+        }),
+    );
+    const cancelMeeting = useMutation(
+        trpc.meetings.cancel.mutationOptions({
+            onSuccess: async () => {
+                await queryClient.invalidateQueries(trpc.meetings.getMany.queryOptions({}));
+                await queryClient.invalidateQueries(trpc.meetings.getOne.queryOptions({ id: meetingId }));
+            },
+            onError: (error) => {
+                toast.error(error.message);
+            },
         }),
     );
     const handleRemoveMeeting = async () => {
@@ -73,8 +88,8 @@ export const MeetingIdView = ({ meetingId }: Props) => {
       {isProcessing && <ProcessingState/>}
       {isUpcoming && <UpcomingState
       meetingId={meetingId}
-      onCancelMeeting={() => {}}
-      isCancelling={false}
+      onCancelMeeting={() => cancelMeeting.mutate({ id: meetingId })}
+      isCancelling={cancelMeeting.isPending}
       
       />}
       
